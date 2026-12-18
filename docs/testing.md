@@ -18,7 +18,7 @@ Raspberry Pi. Box logic and crypto are written test-first.
 | Phone end to end | Maestro, on an iOS simulator in the cloud | Crypto vectors on the device, pairing, certificate pinning, and the backup, delete and free-up-space journeys |
 | arm64 | Docker + QEMU | The whole box suite on linux/arm64 |
 | Install scripts | A shell test suite | The relay and agent configs, units and install ordering |
-| On hardware | The Raspberry Pi | Install and upgrade, the status light, a multi-day soak with a health log, remote access over mobile data |
+| On hardware | The Raspberry Pi | Install and upgrade, the status light, remote access over mobile data |
 
 ## Journeys that must pass
 
@@ -59,5 +59,5 @@ Every push and pull request runs four jobs:
   `boxd`.
 - **Web end to end:** Playwright and axe in Chromium.
 
-The arm64 suite, the phone journeys and the hardware checks run before a
-release.
+The arm64 suite, the phone journeys and the hardware checks run before the
+box on real hardware is updated.

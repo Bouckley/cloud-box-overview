@@ -1,8 +1,8 @@
 # Remote access
 
 Away from home, the iPhone app can still browse the whole library and upload
-chosen photos. The box is never exposed to the internet: it opens a tunnel
-out to a relay, and the relay passes encrypted connections through without
+chosen photos. The box's server is never exposed to the internet: it opens
+a tunnel out to a relay, and the relay passes encrypted connections through without
 being able to read them.
 
 ## How a connection travels
@@ -18,7 +18,7 @@ sequenceDiagram
   A->>R: Outbound tunnel, relay certificate verified
   R->>K: Login: box name + per-box key
   K-->>R: Allowed
-  P->>R: TLS to <box>.<domain>:443 (SNI names the box)
+  P->>R: TLS to box1.example.org:443 (SNI names the box)
   R->>A: Same TLS bytes, plus a PROXY v2 header with the phone's address
   A->>B: Loopback only (127.0.0.1)
   B->>B: Read the PROXY header, then the TLS handshake
@@ -30,13 +30,14 @@ sequenceDiagram
   TLS handshake (SNI) and forwards the bytes. The phone checks the box's own
   certificate fingerprint, exactly as at home, so a relay that tried to
   read or impersonate the box would fail the pin.
-- **The box dials out.** Nothing is opened on the router where a box lives.
-  Only the relay host needs two ports forwarded: one for phones and one for
-  box tunnels.
+- **The box dials out.** Nothing is opened on a box's router for its own
+  sake. Only the relay host needs two ports forwarded: one for phones and
+  one for box tunnels.
 - **Per-box keys.** Each box has its own 32-byte key, checked in constant
-  time by a small Go plugin on every login and tunnel registration. A box
-  may register only its own name. If the plugin is down, logins fail
-  closed. Revoking a box is one line in a keys file.
+  time by a small Go plugin when the box logs in. When it registers a
+  tunnel, a box may claim only its own name. If the plugin is down, logins
+  fail closed. Revoking a box is one line in a keys file, plus a relay
+  restart to drop a tunnel that is already open.
 - **The box verifies the relay too.** The agent trusts only the relay's own
   certificate, so a fake relay can't collect a box's key.
 
@@ -77,10 +78,10 @@ At home the app connects by IP address or `.local` name, which iOS exempts
 from App Transport Security (ATS). Away, it connects by a public DNS name,
 and ATS refuses a self-signed certificate on a public name before the app's
 own pinning check runs. This was found in the first test on real hardware
-over mobile data. The fix is a per-domain ATS exception for the relay's
-domain only, so for relay names the pinning check decides, and it accepts
-nothing but the box's exact certificate. ATS stays fully on for every other
-domain.
+over mobile data. The fix is a per-domain ATS exception for the dynamic-DNS
+domain that relay names live under (`duckdns.org` and its subdomains). For
+those names the app's pinning check decides, and it accepts nothing but the
+box's exact certificate. ATS stays fully on for every other domain.
 
 ## Rate limits
 
@@ -104,6 +105,6 @@ counted by who is asking:
 
 The relay is [frp](https://github.com/fatedier/frp) (Apache-2.0), pinned to
 a release and checked by SHA-256 at install. A free dynamic-DNS name points a
-wildcard at the relay host, giving each box a name such as
-`box1.family.duckdns.org`. Moving the relay to a rented server later only
-changes an address and a certificate.
+wildcard at the relay host, giving each box its own name, such as
+`box1.<your-name>.duckdns.org`. Moving the relay to a rented server later
+only changes an address and a certificate.

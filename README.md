@@ -20,7 +20,7 @@ Cloud Box is a small box that sits at home and replaces a paid photo cloud.
 The phone backs up its photo library to it automatically, and a browser on
 the home network can browse photos and store files. Everything is encrypted
 on the device before it leaves, so the box stores only ciphertext: it never
-sees a photo, a file name, a date or a location. It is a one-time purchase
+sees a photo, a file name, a date or a location. It is a one-off hardware cost
 with no monthly fee, and it stays usable without technical help.
 
 ## How it works
@@ -61,8 +61,8 @@ The status light and the apps show that state truthfully. More detail:
 
 ## Key features
 
-- **End-to-end encryption.** Keys come from the user's password (Argon2id)
-  and never reach the box. A 24-word recovery key can restore access.
+- **End-to-end encryption.** Keys are unlocked by the user's password
+  (Argon2id) and never reach the box. A 24-word recovery key can restore access.
 - **Automatic phone backup** of the photo library, Live Photos included,
   when the phone is on home Wi-Fi.
 - **Away from home.** Browse the library from anywhere and upload chosen
@@ -84,7 +84,7 @@ The status light and the apps show that state truthfully. More detail:
 | Cooling | Raspberry Pi Active Cooler (heatsink and temperature-controlled fan) |
 | Storage | Patriot P300 512 GB M.2 NVMe SSD on the Pi's PCIe connector |
 | Boot | 32 GB microSD for the operating system |
-| Backup copy | A second drive on USB, holding a hash-verified copy |
+| Backup copy | A second USB drive for the hash-verified copy (supported by the software; not fitted yet) |
 | Case | Custom 3D-printed enclosure with top and side vents |
 | Controls | Power button and status LED, driven through a hardware abstraction layer |
 | OS | Debian GNU/Linux 13 (trixie), Raspberry Pi OS kernel 6.18, systemd |
@@ -137,7 +137,7 @@ The status light and the apps show that state truthfully. More detail:
 | M3 | iPhone app: QR pairing, automatic backup, timeline, free up space | Done |
 | M4 | Box operations: integrity scrubbing, health warnings, backup-paused alerts | Planned |
 | M5 | Move to the Pi: arm64 build, install script, systemd, thermal checks | In progress |
-| M6 | Field trial on real hardware | In progress |
+| M6 | Field trial on real hardware | Next |
 | M7 | Family sharing: shared albums, invites, a helper role | Planned |
 | M8 | Remote access: relay, per-box keys, phone away mode | In progress: working on hardware, final checks under way |
 | M9 | Expansion modules with hardware verification | Planned |
