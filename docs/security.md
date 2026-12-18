@@ -19,12 +19,12 @@ flowchart TD
   FK --> ENC["Original, preview, thumbnail,<br/>Live Photo video, metadata"]
 ```
 
-- The box stores the master key **only wrapped**: by the password-derived
+- The box stores the master key only wrapped: by the password-derived
   key and by the recovery key.
-- Each paired device has its own **Ed25519 device key** for signing in. A
+- Each paired device has its own Ed25519 device key for signing in. A
   device session alone can only read ciphertext. Every change (uploads,
   edits, moves, Trash, devices, the password) also needs a signature from
-  the **owner key**, which is derived from the master key.
+  the owner key, which is derived from the master key.
 - On the iPhone, the device key and the master key live in the Keychain,
   readable on that phone only and never in backups, so backups can run in
   the background. A revoked phone wipes both.
@@ -70,24 +70,24 @@ ciphertext; the box only checks that it is unique.
 
 ## Transport and pinning
 
-- **HTTPS with the box's own self-signed certificate.** The pairing QR code
+- The box serves HTTPS with its own self-signed certificate. The pairing QR code
   carries the box's addresses, the SHA-256 fingerprint of its certificate
   and a single-use pairing code.
-- **The phone pins that fingerprint in native code.** A different
+- The phone pins that fingerprint in native code. A different
   certificate is a network failure, never a fall-back to normal trust, and
   is refused before the pairing code is sent.
-- **The web app** is served by the box with a strict Content Security
+- The web app is served by the box with a strict Content Security
   Policy. Browsers can't pin, so they show a certificate warning once.
 
 ## Setup and recovery
 
-- **Setup needs a press of the box's power button** within 10 minutes, so
+- Setup needs a press of the box's power button within 10 minutes, so
   nobody else on the network can claim a new box first.
-- **The 24-word recovery key** must be saved, and two random words confirmed,
+- The 24-word recovery key must be saved, and two random words confirmed,
   before setup finishes.
-- **Forgot password** (on a paired browser): the words unwrap the master key,
-  and the user sets a new password.
-- **Lost every device:** a recovery signing key, derived from the words,
+- If the password is forgotten, the recovery words entered on a paired
+  browser unwrap the master key, and the user sets a new password.
+- If every device is lost, a recovery signing key derived from the words
   signs a single-use challenge. The box then revokes every device and adds
   the new one.
 

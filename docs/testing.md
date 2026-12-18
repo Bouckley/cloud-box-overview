@@ -51,13 +51,13 @@ Raspberry Pi. Box logic and crypto are written test-first.
 
 Every push and pull request runs four jobs:
 
-- **Go:** gofmt, `go vet`, and `go test -race` with and without the
+- Go: gofmt, `go vet`, and `go test -race` with and without the
   simulator.
-- **TypeScript:** lint, type check, Vitest, and a check that the generated
+- TypeScript: lint, type check, Vitest, and a check that the generated
   API client matches the OpenAPI spec.
-- **Contract and zero knowledge:** the TypeScript client against a real
+- Contract and zero knowledge: the TypeScript client against a real
   `boxd`.
-- **Web end to end:** Playwright and axe in Chromium.
+- Web end to end: Playwright and axe in Chromium.
 
 The arm64 suite, the phone journeys and the hardware checks run before the
 box on real hardware is updated.

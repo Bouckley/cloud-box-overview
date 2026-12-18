@@ -16,12 +16,13 @@ Go server, React web app, iPhone app, zero-knowledge by design.**
 
 ## What it is
 
-Cloud Box is a small box that sits at home and replaces a paid photo cloud.
-The phone backs up its photo library to it automatically, and a browser on
-the home network can browse photos and store files. Everything is encrypted
-on the device before it leaves, so the box stores only ciphertext: it never
-sees a photo, a file name, a date or a location. It is a one-off hardware cost
-with no monthly fee, and it stays usable without technical help.
+Cloud Box is a Raspberry Pi 5 that sits at home and stores photos and files
+in place of a paid cloud plan. The iPhone app backs up the photo library to
+it, and a browser on the home network can browse photos and store files.
+Phones and browsers encrypt everything before sending it, so the box holds
+only ciphertext and never sees a photo, a file name, a date or a location.
+Apart from the hardware there is nothing to pay, and it is meant to run
+without anyone needing to look after it.
 
 ## How it works
 
@@ -54,27 +55,26 @@ flowchart LR
   Relay -. "outbound tunnel<br/>opened by the box" .-> API
 ```
 
-The box keeps **ciphertext only**. An item counts as **safe** only when its
-encrypted data is stored, its hash is verified, and it is on the backup copy.
-The status light and the apps show that state truthfully. More detail:
-[architecture](docs/architecture.md).
+An item counts as safe only once its encrypted data is stored, its hash is
+verified and a copy is on the backup drive. The status light and the apps
+report that state as it is. The [architecture](docs/architecture.md)
+page has the detail.
 
-## Key features
+## Features
 
-- **End-to-end encryption.** Keys are unlocked by the user's password
-  (Argon2id) and never reach the box. A 24-word recovery key can restore access.
-- **Automatic phone backup** of the photo library, Live Photos included,
-  when the phone is on home Wi-Fi.
-- **Away from home.** Browse the library from anywhere and upload chosen
-  photos, through a relay that can't read the traffic.
-- **A truthful "safe" status.** Nothing is reported safe until it is stored,
-  hash-verified and copied to the backup drive.
-- **Safe deletes.** Deletes go to Trash, which empties after 30 days; "free
-  up space" on the phone removes only photos the box holds safely.
-- **A status light and power button** on the box, so its state is readable
+- End-to-end encryption. The user's password (through Argon2id) unlocks the
+  keys, and the keys never reach the box. A 24-word recovery key can restore
+  access if the password is lost.
+- Automatic backup of the iPhone photo library on home Wi-Fi, Live Photos
+  included.
+- Away from home, the app can browse the whole library and upload chosen
+  photos through a relay that can't read the traffic.
+- Deletes go to Trash, which empties after 30 days. "Free up space" on the
+  phone only removes photos the box already holds safely.
+- A status light and a power button on the box, so you can tell its state
   without opening an app.
-- **Accessibility:** WCAG 2.2 AA targets, 48 pt touch targets and labels on
-  every control, checked with axe in the end-to-end tests.
+- Accessibility to WCAG 2.2 AA, with 48 pt touch targets and a label on
+  every control. The end-to-end tests check every screen with axe.
 
 ## Hardware
 
@@ -101,31 +101,35 @@ The status light and the apps show that state truthfully. More detail:
 | Remote access | frp relay with a per-box key plugin written in Go; PROXY protocol v2 |
 | Deployment | arm64 cross-compile, an install script, systemd units, the hardware watchdog |
 
-## Engineering highlights
+## Engineering notes
 
-- **Zero knowledge, enforced by tests.** A contract test runs the TypeScript
-  client against a real box and checks that no plaintext reaches it.
-  ([security](docs/security.md))
-- **Associated data on every ciphertext.** Each encrypted field and file
-  chunk is bound to its item and role, so a malicious box can't swap one
-  ciphertext for another. ([security](docs/security.md#associated-data))
-- **A hardware abstraction layer with a simulator.** The light, button and
-  drives sit behind interfaces with a simulated version, so the whole system
-  runs and is tested on a laptop before it touches a Pi.
-  ([architecture](docs/architecture.md#hardware-abstraction))
-- **API-first.** Every endpoint is defined in OpenAPI first; the TypeScript
-  client is generated from it, and CI fails if it drifts.
-- **Shared crypto test vectors.** One set of vectors is checked in both Go
-  and TypeScript.
-- **Remote access without exposing the box.** The box opens an outbound
-  tunnel to a relay. The relay routes by name and never decrypts, a per-box
-  key decides which boxes may connect, and only the endpoints the phone needs
-  are reachable from outside. ([remote access](docs/remote-access.md))
-- **Rate limits counted by who is asking:** per device when signed in, and
-  per network address on public endpoints, with the real address preserved
-  through the relay. ([remote access](docs/remote-access.md#rate-limits))
-- **19 written design decisions** covering crypto choices, API conventions,
-  the phone app and deployment. ([decisions](docs/decisions.md))
+A contract test runs the TypeScript client against a real box, then reads
+every file the box wrote and its logs to check that no plaintext, password
+or key ended up there ([security](docs/security.md)).
+
+Every encrypted field and file chunk carries associated data that binds it
+to its item and role, so a malicious box can't pass off one ciphertext as
+another ([associated data](docs/security.md#associated-data)).
+
+The light, the power button, the drives and the clock sit behind Go
+interfaces, each with a simulated version. The whole system runs and is
+tested on a laptop before any of it reaches a Pi
+([hardware abstraction](docs/architecture.md#hardware-abstraction)).
+
+Endpoints are defined in OpenAPI first. The TypeScript client is generated
+from the spec, and CI fails if the two drift apart. One shared set of crypto
+test vectors is checked in both Go and TypeScript.
+
+For remote access the box opens a tunnel out to a relay. The relay routes
+connections by name without decrypting them, a per-box key decides which
+boxes may connect, and only the endpoints the phone needs are reachable
+from outside ([remote access](docs/remote-access.md)). Rate limits count
+per device for signed-in requests and per network address on public
+endpoints, and the relay passes each phone's real address through to the
+box ([rate limits](docs/remote-access.md#rate-limits)).
+
+Nineteen written decision records cover the crypto, the API conventions,
+the phone app and deployment ([decisions](docs/decisions.md)).
 
 ## Status
 
@@ -139,7 +143,7 @@ The status light and the apps show that state truthfully. More detail:
 | M5 | Move to the Pi: arm64 build, install script, systemd, thermal checks | In progress |
 | M6 | Field trial on real hardware | Next |
 | M7 | Family sharing: shared albums, invites, a helper role | Planned |
-| M8 | Remote access: relay, per-box keys, phone away mode | In progress: working on hardware, final checks under way |
+| M8 | Remote access: relay, per-box keys, phone away mode | In progress |
 | M9 | Expansion modules with hardware verification | Planned |
 | M10 | On-device cleanup assistant (duplicates, screenshots, blurry photos) | Planned |
 | M11 | Signed updates with automatic rollback | Planned |

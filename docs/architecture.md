@@ -80,7 +80,7 @@ sequenceDiagram
   B-->>P: Status reports replicated, so the photo is "safe"
 ```
 
-The app shows a photo as **safe** only after the hash check and the copy to
+The app shows a photo as safe only after the hash check and the copy to
 the backup drive. "Free up space" on the phone removes only items in that
 state, and never touches the box's copy.
 
@@ -105,13 +105,13 @@ state, and never touches the box's copy.
 
 ## Storage
 
-- **SQLite** holds users, devices, collections and items. Every field that
+- SQLite holds users, devices, collections and items. Every field that
   says anything about content is stored as ciphertext.
-- **Blobs** (original, preview, thumbnail, and a Live Photo's video) are
+- Blobs (original, preview, thumbnail, and a Live Photo's video) are
   files on the NVMe SSD, named by id and checked by SHA-256.
-- **The backup drive** gets an hourly copy of new blobs. An item counts as
+- The backup drive gets an hourly copy of new blobs. An item counts as
   replicated only when its copy is in place.
-- **Trash** keeps deleted items for 30 days. Permanent deletion happens only
+- Trash keeps deleted items for 30 days. Permanent deletion happens only
   from Trash or at the 30-day purge.
 
 ## Hardware abstraction
@@ -120,9 +120,9 @@ All hardware access (the status light, the power button, the drives and the
 clock) goes through Go interfaces in one package. Each interface has two
 versions:
 
-- **Pi:** the LED through sysfs, the power button through its Linux input
+- Pi: the LED through sysfs, the power button through its Linux input
   device, and drives found by mount point.
-- **Sim:** a simulator for laptops and CI. Tests can unplug the backup drive,
+- Sim: a simulator for laptops and CI. Tests can unplug the backup drive,
   fill a disk, press the button or move the clock.
 
 The whole system runs, and is tested end to end, on a laptop before it
@@ -139,11 +139,11 @@ touches a Pi. The same code cross-compiles to arm64 for the device.
 
 ## Deployment on the Pi
 
-- **`boxd` is one static arm64 binary,** run by systemd as an unprivileged
+- `boxd` is one static arm64 binary, run by systemd as an unprivileged
   user, with `NoNewPrivileges`, `ProtectSystem=strict`, `ProtectHome` and
   `PrivateTmp`.
-- **The hardware watchdog** restarts the Pi if it stops responding.
-- **An install script** sets up the drives, the power button and the light,
+- The hardware watchdog restarts the Pi if it stops responding.
+- An install script sets up the drives, the power button and the light,
   then installs or upgrades the box. It validates every setting before it
   stops the running service, so a bad configuration never takes a working
   box down.
